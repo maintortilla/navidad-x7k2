@@ -40,7 +40,7 @@ body{
 }
 .screen.on{opacity:1;visibility:visible;transform:none}
 .screen.no-scroll{overflow:hidden}
-.wrap{width:100%;max-width:430px;margin:0 auto;flex:1;display:flex;flex-direction:column;min-height:100%}
+.wrap{width:100%;max-width:430px;margin:0 auto;flex:1;display:flex;flex-direction:column;min-height:100%;position:relative}
 .head{text-align:center;padding-top:8px}
 .step{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#9C8A79;font-weight:700}
 h1{font-family:'Fraunces',Georgia,serif;font-size:30px;line-height:1.05;font-weight:600;margin-top:6px}
@@ -147,7 +147,24 @@ input[type=text]:focus{border-color:var(--brick)}
 .letterbody p:last-child{margin-bottom:0}
 .letterbody .saludo{font-family:'Fraunces',serif;font-style:italic;font-size:19px;color:var(--brick)}
 .letterbody .pd{font-family:'Fraunces',serif;font-style:italic;font-size:13px;color:#7E6A58;margin-top:12px}
-.polrow{display:flex;gap:9px;justify-content:center;align-items:flex-start;margin-top:16px}
+.polrow{display:flex;gap:9px;justify-content:center;align-items:flex-start;margin-top:24px}
+.pol2{position:relative}
+.tape2{position:absolute;top:-8px;left:50%;width:44px;height:14px;margin-left:-22px;background:rgba(224,192,137,.62);box-shadow:0 1px 2px rgba(0,0,0,.07);transform:rotate(-3deg);z-index:3}
+.pol2.mid .tape2{transform:rotate(3deg)}
+.cardeco{position:absolute;inset:0;pointer-events:none;z-index:0}
+.cardeco > *{position:absolute}
+.hollyA{right:-12px;bottom:120px;opacity:.62;transform:rotate(-10deg)}
+.hollyB{left:-18px;top:300px;opacity:.42;transform:rotate(14deg)}
+.decoBola{width:16px;height:16px;border-radius:50%;box-shadow:0 2px 5px rgba(43,33,27,.2)}
+.decoBola:before{content:"";position:absolute;left:7px;top:-16px;width:2px;height:16px;background:rgba(191,148,80,.55)}
+.decoBola.b1{right:26px;top:410px;background:radial-gradient(circle at 35% 30%,#D9563B,#A83E28 70%)}
+.decoBola.b2{right:54px;top:452px;width:13px;height:13px;background:radial-gradient(circle at 35% 30%,#E0C089,#BF9450 70%)}
+.decoBola.b3{left:24px;top:150px;width:14px;height:14px;background:radial-gradient(circle at 35% 30%,#5E8570,#2E4A3A 70%)}
+.decoStar{color:#D8B77A;font-size:13px;opacity:.7}
+.decoStar.s1{right:64px;top:250px}
+.decoStar.s2{left:40px;top:560px}
+.decoStar.s3{right:38px;top:700px}
+.letter > *:not(.cardeco){position:relative;z-index:2}
 .pol2{margin:0;background:#FFFDF8;padding:6px 6px 18px;box-shadow:0 8px 18px rgba(43,33,27,.18);transform:rotate(-4deg)}
 .pol2.mid{transform:rotate(1deg);margin-top:-6px}
 .pol2 img{display:block;width:88px;height:96px;object-fit:cover}
@@ -302,6 +319,28 @@ textarea:focus{border-color:var(--brick)}
 <!-- ======= PORTADA ======= -->
 <section class="screen" id="home">
   <div class="wrap letter">
+    <div class="cardeco" aria-hidden="true">
+      <svg class="hollyA" viewBox="0 0 140 120" width="140" height="120">
+        <g fill="#3F6B52" opacity=".95">
+          <ellipse cx="48" cy="44" rx="34" ry="13" transform="rotate(-22 48 44)"/>
+          <ellipse cx="92" cy="44" rx="34" ry="13" transform="rotate(22 92 44)"/>
+          <ellipse cx="70" cy="26" rx="13" ry="27"/>
+        </g>
+        <g fill="#C0392B">
+          <circle cx="62" cy="56" r="9"/><circle cx="80" cy="60" r="8"/><circle cx="70" cy="72" r="8"/>
+        </g>
+      </svg>
+      <svg class="hollyB" viewBox="0 0 140 120" width="110" height="94">
+        <g fill="#3F6B52">
+          <ellipse cx="48" cy="44" rx="34" ry="13" transform="rotate(-22 48 44)"/>
+          <ellipse cx="92" cy="44" rx="34" ry="13" transform="rotate(22 92 44)"/>
+          <ellipse cx="70" cy="26" rx="13" ry="27"/>
+        </g>
+        <g fill="#C0392B"><circle cx="62" cy="56" r="9"/><circle cx="80" cy="60" r="8"/><circle cx="70" cy="72" r="8"/></g>
+      </svg>
+      <span class="decoBola b1"></span><span class="decoBola b2"></span><span class="decoBola b3"></span>
+      <span class="decoStar s1">✦</span><span class="decoStar s2">✦</span><span class="decoStar s3">•</span>
+    </div>
     <div style="position:relative">
       <div class="postmark">24<br>dic</div>
       <div class="kicker">para mi niña</div>
@@ -318,9 +357,9 @@ textarea:focus{border-color:var(--brick)}
     </div>
 
     <div class="polrow">
-      <figure class="pol2"><img src="fotos/foto-11.jpg" alt=""></figure>
-      <figure class="pol2 mid"><img src="fotos/foto-05.jpg" alt=""></figure>
-      <figure class="pol2"><img src="fotos/foto-02.jpg" alt=""></figure>
+      <figure class="pol2"><i class="tape2"></i><img src="fotos/foto-11.jpg" alt=""></figure>
+      <figure class="pol2 mid"><i class="tape2"></i><img src="fotos/foto-05.jpg" alt=""></figure>
+      <figure class="pol2"><i class="tape2"></i><img src="fotos/foto-02.jpg" alt=""></figure>
     </div>
 
     <div class="sign">— tu boyfriend</div>
@@ -1048,6 +1087,29 @@ $('#mute').onclick=()=>{
   if(S.mute){ bgm.pause(); } else { bgm.play().catch(()=>{}); }
 };
 document.addEventListener('visibilitychange',()=>{ if(!bgm) return; if(document.hidden){ bgm.pause(); } else if(!S.mute && S.unlocked){ bgm.play().catch(()=>{}); } });
+function tryAutoplayMusic(){
+  if(S.mute) return;
+  initAudio(); if(!bgm) return;
+  bgm.volume=0.5;
+  const pr=bgm.play();
+  if(pr && pr.then){ pr.then(()=>{ musicReady=true; $('#mute').classList.add('on'); $('#mute').textContent='🔊'; }).catch(()=>{ armFirstTouch(); }); }
+  else { musicReady=true; $('#mute').classList.add('on'); }
+}
+function armFirstTouch(){
+  const fn=()=>{ if(!S.mute && !musicReady) startMusic(); };
+  document.addEventListener('pointerdown',fn,{once:true});
+  document.addEventListener('touchstart',fn,{once:true});
+}
+/* parallax: el fondo baja con el scroll de la carta */
+(function(){
+  const sc=document.getElementById('home'); if(!sc) return;
+  const bg=document.querySelector('.bglayer'), ga=document.querySelector('.garland');
+  sc.addEventListener('scroll',()=>{
+    const y=sc.scrollTop;
+    if(bg) bg.style.transform='translateY('+(y*0.38).toFixed(1)+'px)';
+    if(ga) ga.style.transform='translateY('+(y*0.16).toFixed(1)+'px)';
+  },{passive:true});
+})();
 
 /* =========================================================
    NIEVE
@@ -1102,6 +1164,7 @@ Object.keys(S.days).forEach(k=>{ if(!PLANS[S.days[k]]) delete S.days[k]; });
 if(!S.card) S.card={style:'papel',holly:false};
 initSnow(); snowLoop();
 if(S.unlocked){ show('home'); }
+tryAutoplayMusic();
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ clearTimeout(musicTimer); } else if(ac&&!S.mute){ scheduleSong(); } });
 </script>
 <audio id="bgm" src="musica/noche-de-paz.mp3" loop preload="auto"></audio>
