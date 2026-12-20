@@ -138,6 +138,19 @@ input[type=text]:focus{border-color:var(--brick)}
 .countdown{margin-top:12px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--fir);font-weight:700;text-align:center}
 .sign{margin-top:12px;text-align:center;font-family:'Fraunces',serif;font-style:italic;font-size:11.5px;color:#8B7A6B}
 .credit{margin-top:10px;text-align:center;font-size:8px;color:#A89787;letter-spacing:.02em}
+.letter{padding-top:6px}
+.letterhead{font-size:44px;line-height:.98;text-align:center;margin-top:6px;font-weight:600;letter-spacing:-.02em}
+.letterhead em{font-style:italic;color:var(--brick);font-weight:500}
+.letterbody{background:rgba(255,253,248,.78);border:1px solid rgba(191,148,80,.38);border-radius:14px;padding:16px 16px 14px;margin-top:14px;box-shadow:0 6px 18px rgba(43,33,27,.07);position:relative}
+.letterbody:before{content:"";position:absolute;inset:5px;border:1px dashed rgba(191,148,80,.28);border-radius:10px;pointer-events:none}
+.letterbody p{font-size:14.5px;line-height:1.72;color:#3B2E26;margin-bottom:10px;text-align:left}
+.letterbody p:last-child{margin-bottom:0}
+.letterbody .saludo{font-family:'Fraunces',serif;font-style:italic;font-size:19px;color:var(--brick)}
+.letterbody .pd{font-family:'Fraunces',serif;font-style:italic;font-size:13px;color:#7E6A58;margin-top:12px}
+.polrow{display:flex;gap:9px;justify-content:center;align-items:flex-start;margin-top:16px}
+.pol2{margin:0;background:#FFFDF8;padding:6px 6px 18px;box-shadow:0 8px 18px rgba(43,33,27,.18);transform:rotate(-4deg)}
+.pol2.mid{transform:rotate(1deg);margin-top:-6px}
+.pol2 img{display:block;width:88px;height:96px;object-fit:cover}
 .badges{display:flex;gap:6px;justify-content:center;margin-top:8px}
 .badges i{width:29px;height:29px;border-radius:50%;border:1px solid rgba(191,148,80,.5);background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-size:12px}
 
@@ -288,24 +301,30 @@ textarea:focus{border-color:var(--brick)}
 
 <!-- ======= PORTADA ======= -->
 <section class="screen" id="home">
-  <div class="wrap">
+  <div class="wrap letter">
     <div style="position:relative">
-      <div class="postmark" id="postmark">24<br>dic</div>
+      <div class="postmark">24<br>dic</div>
       <div class="kicker">para mi niña</div>
-      <div class="serif home-h1">Nuestra<br><em>Navidad</em></div>
+      <div class="serif letterhead">Nuestra<br><em>Navidad</em></div>
       <div class="rule"><i></i><b>✦</b><i></i></div>
-      <p style="text-align:center;font-size:12.5px;color:var(--soft);line-height:1.55">Siete planes para hacer juntos.<br>Los eliges tú, uno a uno.</p>
     </div>
-    <div class="polabs">
-      <div class="tape t1"></div><div class="tape t2"></div><div class="tape t3"></div>
-      <figure class="pol p1"><img src="fotos/foto-11.jpg" alt=""><figcaption>nosotros</figcaption></figure>
-      <figure class="pol p2"><img src="fotos/foto-10.jpg" alt=""><figcaption>tú &amp; yo</figcaption></figure>
-      <figure class="pol p3"><img src="fotos/foto-05.jpg" alt=""><figcaption>mi niña</figcaption></figure>
+
+    <div class="letterbody">
+      <p class="saludo">Mi niña:</p>
+      <p>No sabía cómo empezar una carta que no fuera para decirte lo de siempre, así que lo digo rápido: me alegra que seas tú con quien me toca esta Navidad.</p>
+      <p>Este año quería hacer algo distinto. En vez de un regalo que se abre y ya está, te dejo una lista de planes para que los elijas tú: cocinar algo que nos salga regular, ver esa película que llevamos meses diciendo, perdernos por el centro mirando luces sin mirar la hora.</p>
+      <p>Elige los que te apetezcan, ponles día y mándame la tarjeta al final. Del resto me encargo yo.</p>
+      <p class="pd">P.D. Los planes son tuyos, pero el abrazo de después va incluido en todos.</p>
     </div>
-    <div class="badges"><i>🍪</i><i>🎬</i><i>✨</i><i>☕</i><i>✂️</i><i>❄️</i><i>✍️</i></div>
-    <div class="countdown" id="countdown">faltan unas noches para nochebuena</div>
-    <div class="bar"><button class="btn" id="start">Empezar ✦</button></div>
+
+    <div class="polrow">
+      <figure class="pol2"><img src="fotos/foto-11.jpg" alt=""></figure>
+      <figure class="pol2 mid"><img src="fotos/foto-05.jpg" alt=""></figure>
+      <figure class="pol2"><img src="fotos/foto-02.jpg" alt=""></figure>
+    </div>
+
     <div class="sign">— tu boyfriend</div>
+    <div class="bar"><button class="btn" id="start">Empezar ✦</button></div>
     <div class="credit">música: «Silent Night» — Kevin MacLeod (incompetech.com), CC BY 3.0</div>
   </div>
 </section>
@@ -525,7 +544,6 @@ function show(id, opts={}){
   if(id==='plans') renderPlans();
   if(id==='calendar') renderCalendar();
   if(id==='summary') renderSummary();
-  if(id==='home') renderCountdown();
 }
 $('#back').onclick = ()=>{
   const cur=history[history.length-1];
@@ -601,21 +619,8 @@ function openEnvelope(){
 }
 
 /* =========================================================
-   PORTADA
+   CARTA / PORTADA
    ========================================================= */
-function renderCountdown(){
-  const now=new Date(); const y=now.getMonth()===11?now.getFullYear():now.getFullYear();
-  let xmas=new Date(y,11,24); // 24 dic
-  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  xmas=new Date(today.getFullYear(),11,24);
-  let diff=Math.round((xmas-today)/86400000);
-  if(diff<0){ xmas=new Date(today.getFullYear()+1,11,24); diff=Math.round((xmas-today)/86400000); }
-  const el=$('#countdown');
-  if(diff===0) el.textContent='hoy es nochebuena ✦';
-  else if(diff===1) el.textContent='falta 1 noche para nochebuena';
-  else el.textContent=`faltan ${diff} noches para nochebuena`;
-  $('#postmark').innerHTML='24<br>dic';
-}
 $('#start').onclick=()=>{ if(!musicReady&&!S.mute) startMusic(); show('plans'); };
 
 /* =========================================================
@@ -1095,7 +1100,7 @@ load();
 Object.keys(S.plans).forEach(k=>{ if(!PLANS[k]) delete S.plans[k]; });
 Object.keys(S.days).forEach(k=>{ if(!PLANS[S.days[k]]) delete S.days[k]; });
 if(!S.card) S.card={style:'papel',holly:false};
-initSnow(); snowLoop(); renderCountdown();
+initSnow(); snowLoop();
 if(S.unlocked){ show('home'); }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ clearTimeout(musicTimer); } else if(ac&&!S.mute){ scheduleSong(); } });
 </script>
