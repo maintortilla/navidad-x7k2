@@ -511,7 +511,7 @@ function checkGate(raw){
 function tryEnter(){
   const v=$('#ans').value;
   if(checkGate(v)){
-    S.unlocked=true; save();
+    S.unlocked=true; save(); initAudio();
     $('#err').textContent='';
     $('#ans').blur();
     startSnowBurst();
@@ -549,7 +549,7 @@ function renderCountdown(){
   else el.textContent=`faltan ${diff} noches para nochebuena`;
   $('#postmark').innerHTML='24<br>dic';
 }
-$('#start').onclick=()=>{ show('plans'); };
+$('#start').onclick=()=>{ if(!musicReady&&!S.mute) startMusic(); show('plans'); };
 
 /* =========================================================
    PLANES
@@ -919,11 +919,16 @@ const SONG=[
  ['F5',1],['F5',1],['E5',1],['C5',1],['D5',1],['C5',3]
 ];
 const BEAT=0.46;
-function startMusic(){
-  if(S.mute) return;
+function initAudio(){
   try{
     if(!ac){ ac=new (window.AudioContext||window.webkitAudioContext)(); }
     if(ac.state==='suspended') ac.resume();
+  }catch(e){}
+}
+function startMusic(){
+  if(S.mute) return;
+  try{
+    initAudio();
     musicReady=true;
     $('#mute').classList.add('on');
     $('#mute').textContent='🔊';
