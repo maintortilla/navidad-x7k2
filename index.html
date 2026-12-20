@@ -1152,8 +1152,8 @@ function armFirstTouch(){
   const bg=document.querySelector('.bglayer'), ga=document.querySelector('.garland');
   sc.addEventListener('scroll',()=>{
     const y=sc.scrollTop;
-    if(bg) bg.style.transform='translateY('+(-y*0.42).toFixed(1)+'px)';
-    if(ga) ga.style.transform='translateY('+(-y*0.18).toFixed(1)+'px)';
+    if(bg) bg.style.transform='translateY('+(-y*0.20).toFixed(1)+'px)';
+    if(ga) ga.style.transform='translateY('+(-y*0.08).toFixed(1)+'px)';
   },{passive:true});
 })();
 
@@ -1209,14 +1209,7 @@ Object.keys(S.plans).forEach(k=>{ if(!PLANS[k]) delete S.plans[k]; });
 Object.keys(S.days).forEach(k=>{ if(!PLANS[S.days[k]] || k<'2026-12-23' || k>'2027-01-10') delete S.days[k]; });
 if(!S.card) S.card={style:'papel',holly:false};
 initSnow(); snowLoop();
-if(S.unlocked){
-  let st=S.screen||'home';
-  if(['gate','env'].includes(st)) st='home';
-  if(st==='detail' && (!S.current || !S.plans[S.current])) st='plans';
-  if(st==='calendar' && !selectedList().length) st='plans';
-  if(st==='summary' && !Object.keys(S.days).length) st='plans';
-  history=[]; show(st);
-}
+if(S.unlocked){ history=[]; show('home'); }
 tryAutoplayMusic();
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ clearTimeout(musicTimer); } else if(ac&&!S.mute){ scheduleSong(); } });
 </script>
