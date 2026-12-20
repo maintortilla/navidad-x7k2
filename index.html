@@ -1090,23 +1090,34 @@ function refreshCard(){
 $('#hollyToggle').onclick=()=>{ S.card.holly=!S.card.holly; save(); renderStylePicker(); refreshCard(); };
 
 /* ---------- compartir ---------- */
-$('#save').onclick=async()=>{
+const CARD_FILE='nuestros planes de navidad.jpg';
+async function cardBlob(){
   const url=lastCardUrl || (await drawCard());
-  const a=document.createElement('a');
-  a.href=url; a.download='nuestra-navidad.jpg'; a.click();
-  toast('imagen guardada en tu móvil ✦');
+  return await (await fetch(url)).blob();
+}
+$('#save').onclick=async()=>{
+  try{
+    const blob=await cardBlob();
+    const objUrl=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=objUrl; a.download=CARD_FILE; a.style.display='none';
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ a.remove(); URL.revokeObjectURL(objUrl); }, 4000);
+    toast('imagen guardada en tu móvil ✦');
+  }catch(e){ toast('no se ha podido guardar'); }
 };
 $('#share').onclick=async()=>{
   try{
-    const url=lastCardUrl || (await drawCard());
-    const blob=await (await fetch(url)).blob();
-    const file=new File([blob],'nuestra-navidad.jpg',{type:'image/jpeg'});
+    const blob=await cardBlob();
+    const file=new File([blob],CARD_FILE,{type:'image/jpeg'});
     if(navigator.canShare && navigator.canShare({files:[file]})){
       await navigator.share({files:[file], text:'Nuestra Navidad 🎄'});
       return;
     }
     if(navigator.share){ await navigator.share({title:'Nuestra Navidad', text:'Nuestra Navidad 🎄'}); return; }
-    const a=document.createElement('a'); a.href=url; a.download='nuestra-navidad.jpg'; a.click();
+    const objUrl=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=objUrl; a.download=CARD_FILE; a.style.display='none';
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ a.remove(); URL.revokeObjectURL(objUrl); },4000);
     toast('descárgala y mándamela por WhatsApp 📱');
   }catch(e){ toast('no se ha podido compartir, dale a Guardar'); }
 };
