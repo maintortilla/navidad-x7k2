@@ -1075,9 +1075,9 @@ async function drawCard(){
   x.fillStyle=stl.soft; x.font='700 22px Karla, sans-serif'; x.letterSpacing='4px'; x.fillText('NUESTROS DÍAS', W/2, y-46); x.letterSpacing='0px';
   const n=Math.max(days.length,1);
   const step=Math.min(88,(1450-y)/n);
-  const showSub = n<=5;
-  const fMain = n<=4 ? 40 : (n===5 ? 36 : (n===6 ? 33 : 30));
-  const fSub  = n<=4 ? 28 : 24;
+  const showSub = true;
+  const fMain = n<=4 ? 40 : (n===5 ? 36 : (n===6 ? 30 : (n===7 ? 27 : 24)));
+  const fSub  = n<=4 ? 28 : (n===5 ? 24 : (n===6 ? 21 : (n===7 ? 19 : 17)));
   days.forEach((k,i)=>{
     const yy=y+step*i, id=S.days[k], d=showSub? planDetail(id) : '';
     x.fillStyle=stl.accent; x.font='600 '+fMain+'px Fraunces, Georgia, serif'; x.textAlign='right'; x.fillText(fmtDay(k), W/2-40, yy);
@@ -1126,6 +1126,11 @@ function renderStylePicker(){
   const hb=$('#hollyToggle');
   if(hb){ hb.textContent='🌿 Acebo: '+(S.card.holly?'sí':'no'); hb.classList.toggle('on', !!S.card.holly); }
 }
+function planTextResumen(){
+  const days=Object.keys(S.days).sort();
+  const l=days.map(k=>{ const id=S.days[k], d=planDetail(id); return '· '+fmtDay(k)+' — '+PLANS[id].name+(d?' ('+d+')':''); });
+  return 'Nuestra Navidad 🎄\n'+l.join('\n');
+}
 function refreshCard(){
   drawCard().then(url=>{ const img=$('#sticker'); if(img) img.src=url; });
 }
@@ -1153,10 +1158,10 @@ $('#share').onclick=async()=>{
     const blob=await cardBlob();
     const file=new File([blob],CARD_FILE,{type:'image/jpeg'});
     if(navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({files:[file], text:'Nuestra Navidad 🎄'});
+      await navigator.share({files:[file], text:planTextResumen()});
       return;
     }
-    if(navigator.share){ await navigator.share({title:'Nuestra Navidad', text:'Nuestra Navidad 🎄'}); return; }
+    if(navigator.share){ await navigator.share({title:'Nuestra Navidad', text:planTextResumen()}); return; }
     const objUrl=URL.createObjectURL(blob);
     const a=document.createElement('a'); a.href=objUrl; a.download=CARD_FILE; a.style.display='none';
     document.body.appendChild(a); a.click(); setTimeout(()=>{ a.remove(); URL.revokeObjectURL(objUrl); },4000);
