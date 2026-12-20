@@ -55,6 +55,8 @@ h1 em{font-style:italic;color:var(--brick);font-weight:500}
 }
 .btn:disabled{opacity:.45;box-shadow:none}
 .btn.ghost{background:transparent;color:var(--brick);border:1.5px solid var(--brick);box-shadow:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.fadein{animation:fadeUp .38s ease both}
 .bar{margin-top:auto;padding-top:14px}
 .note{text-align:center;margin-top:9px;font-size:10.5px;color:var(--soft);font-family:'Fraunces',serif;font-style:italic}
 .back{
@@ -162,16 +164,16 @@ textarea{
 textarea:focus{border-color:var(--brick)}
 
 /* ---------- calendario ---------- */
-.cardsheet{background:rgba(255,253,248,.9);border:1px solid rgba(191,148,80,.34);border-radius:15px;padding:10px 8px 11px;overflow:hidden;box-shadow:0 4px 16px rgba(43,33,27,.06);margin-top:14px;position:relative}
+.cardsheet{background:rgba(255,253,248,.9);border:1px solid rgba(191,148,80,.34);border-radius:15px;padding:8px 8px 9px;overflow:hidden;box-shadow:0 4px 16px rgba(43,33,27,.06);margin-top:14px;position:relative}
 .bauble{position:absolute;top:-26px;width:2px;background:rgba(191,148,80,.65)}
 .bauble span{position:absolute;left:-7px;width:15px;height:15px;border-radius:50%;box-shadow:0 2px 5px rgba(43,33,27,.22)}
 .dow{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px}
 .dow span{text-align:center;font-size:7.5px;letter-spacing:.12em;text-transform:uppercase;color:#9C8A79;font-weight:700}
-.month{display:flex;align-items:center;gap:7px;margin:7px 1px 4px;font-family:'Fraunces',serif;font-style:italic;font-size:9px;color:var(--gold)}
+.month{display:flex;align-items:center;gap:7px;margin:5px 1px 3px;font-family:'Fraunces',serif;font-style:italic;font-size:9px;color:var(--gold)}
 .month i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(191,148,80,.45),transparent)}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
-.day{height:44px;width:100%;padding:0;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-size:12.5px;font-weight:600;color:#6B5A4C;background:transparent;border:0;font-family:inherit;cursor:pointer;line-height:1}
-.day .em{font-size:10px;line-height:1;margin-top:1px}
+.day{height:33px;width:100%;padding:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-size:11.5px;font-weight:600;color:#6B5A4C;background:transparent;border:0;font-family:inherit;cursor:pointer;line-height:1}
+.day .em{font-size:8.5px;line-height:1;margin-top:0}
 .day.special::after{content:"";position:absolute;top:4px;right:5px;width:3.5px;height:3.5px;border-radius:50%;background:var(--gold)}
 .day.off{color:#CBBEAD;font-weight:400;cursor:default}
 .day.sel{background:var(--brick);color:#FFF6EC;box-shadow:0 5px 12px rgba(168,62,40,.26)}
@@ -360,8 +362,9 @@ textarea:focus{border-color:var(--brick)}
         <button class="btn ghost" id="save">Guardar</button>
         <button class="btn" id="share">Compartir</button>
       </div>
-      <div class="bar" style="padding-top:10px">
-        <button class="btn ghost" id="again" style="height:42px;font-size:12.5px">Cambiar algo</button>
+      <div class="bar" style="padding-top:10px;display:flex;gap:8px">
+        <button class="btn ghost" id="addPlan" style="height:42px;font-size:12.5px;flex:1;width:auto">＋ Añadir plan</button>
+        <button class="btn ghost" id="again" style="height:42px;font-size:12.5px;flex:1;width:auto">Cambiar algo</button>
       </div>
     </div>
   </div>
@@ -397,7 +400,8 @@ const PLANS = {
      steps:['Tostamos la harina en el horno y dejamos templar.','Mezclamos todo con la manteca hasta una masa arenosa.','Formamos, horneamos suave y dejamos enfriar del todo.']},
     {id:'pizza', icon:'🍕', name:'Pizza navideña', meta:'30 min · horno · masa comprada',
      ing:['1 masa de pizza','tomate triturado','mozzarella','lo que os guste','orégano'],
-     steps:['Base con tomate y un poco de orégano.','Cada uno pone su mitad con lo que quiera.','Horno 200º unos 12 min y a compartir.']}
+     steps:['Base con tomate y un poco de orégano.','Cada uno pone su mitad con lo que quiera.','Horno 200º unos 12 min y a compartir.']},
+    {id:'custom', icon:'✍️', name:'Elige tú el plato', meta:'escríbelo aquí abajo'}
   ]},
   pelis:{icon:'🎬', name:'Noche de pelis', sub:'manta, sofá y palomitas', title:'¿Qué <em>vemos?</em>', hint:'con manta y palomitas, sin discusión', opts:[
     {id:'soloencasa', icon:'🏠', name:'Solo en casa', meta:'1990 · el clásico de las trampas'},
@@ -405,7 +409,8 @@ const PLANS = {
     {id:'klaus', icon:'🛷', name:'Klaus', meta:'2019 · animación, y se llora un poco'},
     {id:'loveactually', icon:'💌', name:'Love Actually', meta:'2003 · romántica y con frío'},
     {id:'polar', icon:'🚂', name:'Polar Express', meta:'2004 · tren, nieve y magia'},
-    {id:'pesadilla', icon:'🎃', name:'Pesadilla antes de Navidad', meta:'1993 · para los que no son de turrón'}
+    {id:'pesadilla', icon:'🎃', name:'Pesadilla antes de Navidad', meta:'1993 · para los que no son de turrón'},
+    {id:'custom', icon:'✍️', name:'Elige tú la peli', meta:'escríbela aquí abajo'}
   ]},
   luces:{icon:'✨', name:'Ruta de luces', sub:'buscar el árbol más bonito', title:'¿Por <em>dónde?</em>', hint:'andando, sin coche, por Santander', opts:[
     {id:'porticada', icon:'⛪', name:'Plaza Porticada y centro', meta:'las calles de siempre con luces'},
@@ -413,14 +418,8 @@ const PLANS = {
     {id:'puertochico', icon:'⚓', name:'Puertochico', meta:'barquito y brisa'},
     {id:'sardinero', icon:'🏖️', name:'El Sardinero', meta:'las luces de la playa'},
     {id:'magdalena', icon:'🌳', name:'La Magdalena', meta:'los jardines y la península'},
-    {id:'arbol', icon:'🎄', name:'El árbol más grande', meta:'el que encontremos, improvisando'}
-  ]},
-  paseo:{icon:'❄️', name:'Dar un paseo', sub:'centro, Pereda, Sardinero', title:'¿Por <em>dónde paseamos?</em>', hint:'a pie, sin prisa', opts:[
-    {id:'bahia', icon:'🚶', name:'Bahía: Pereda → Puertochico', meta:'el paseo de siempre'},
-    {id:'sardinero2', icon:'🌅', name:'Sardinero al atardecer', meta:'el mejor momento de la tarde'},
-    {id:'magdalena2', icon:'🌲', name:'La Magdalena', meta:'verde y con vistas'},
-    {id:'casco', icon:'🏘️', name:'Casco antiguo', meta:'calles pequeñas y escaparates'},
-    {id:'playa', icon:'🧣', name:'Playa con manta', meta:'abrigo, manta y olas'}
+    {id:'arbol', icon:'🎄', name:'El árbol más grande', meta:'el que encontremos, improvisando'},
+    {id:'custom', icon:'✍️', name:'Elige tú la ruta', meta:'escríbela aquí abajo'}
   ]},
   merendar:{icon:'☕', name:'Merendar juntos', sub:'chocolate con algo rico', title:'¿Dónde <em>merendamos?</em>', hint:'sin mirar la hora', opts:[
     {id:'manolo', icon:'🥐', name:'Manolo Bakes', meta:'sus palmeras y manolitos'},
@@ -438,7 +437,7 @@ const PLANS = {
   ]},
   propio:{icon:'✍️', name:'Tu propio plan', sub:'escríbelo tú', title:'Tu <em>plan</em>', hint:'lo que se te ocurra', opts:[]}
 };
-const PLAN_ORDER = ['cocinar','pelis','luces','paseo','merendar','manualidades','propio'];
+const PLAN_ORDER = ['cocinar','pelis','luces','merendar','manualidades','propio'];
 const SPECIAL = {'2026-12-24':'Nochebuena','2026-12-25':'Navidad','2026-12-31':'Nochevieja','2027-01-01':'Año Nuevo','2027-01-06':'Reyes'};
 const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 
@@ -597,14 +596,23 @@ function updatePlansNext(){
   const n=selectedList().length;
   const b=$('#plansNext');
   b.disabled=n===0;
-  b.textContent = n? `Seguir con ${n} plan${n>1?'es':''} ✦` : 'Elige al menos uno ✦';
+  const pend = n? selectedList().filter(needsDetail).length : 0;
+  b.textContent = !n ? 'Elige al menos uno ✦' : (pend ? `Seguir con ${n} plan${n>1?'es':''} ✦` : 'Ir al calendario ✦');
   $('#stepPlans').textContent='paso 1 de 4';
+}
+function needsDetail(id){
+  if(id==='propio') return !(S.plans.propio.text||'').trim();
+  const p=S.plans[id]||{};
+  if(p.detail===null || p.detail===undefined) return true;
+  if(p.detail==='custom' && !(p.text||'').trim()) return true;
+  return false;
 }
 $('#plansNext').onclick=()=>{
   const list=selectedList();
   if(!list.length) return;
-  S.detailQueue=list.slice();
+  S.detailQueue=list.filter(needsDetail);
   history=['plans'];
+  if(!S.detailQueue.length){ show('calendar'); return; }
   nextDetail();
 };
 
@@ -617,6 +625,9 @@ function nextDetail(){
   S.current=id;
   renderDetail(id);
   show('detail');
+  const w=document.querySelector('#detail .wrap');
+  if(w){ w.classList.remove('fadein'); void w.offsetWidth; w.classList.add('fadein'); }
+  const sc=document.getElementById('detail'); if(sc) sc.scrollTop=0;
 }
 function renderDetail(id){
   const p=PLANS[id];
@@ -677,8 +688,8 @@ $('#detailNext').onclick=()=>{
    ========================================================= */
 function renderCalendar(){
   const grid=$('#calgrid'); grid.innerHTML='';
-  const START='2026-12-23';
-  let d=new Date(2026,11,1); const end=new Date(2027,0,7);
+  const START='2026-12-23', END='2027-01-07';
+  let d=new Date(2026,11,14); const end=new Date(2027,0,31);
   let lastMonth=null;
   while(d<=end){
     const m=d.getMonth();
@@ -700,7 +711,8 @@ function renderCalendar(){
     }
     const key=iso(d);
     const g=$('#g'+m);
-    if(key<START){
+    const active=(key>=START && key<=END);
+    if(!active){
       const c=document.createElement('div');
       c.className='day off'+(key===todayISO()?' today':'');
       c.textContent=d.getDate();
@@ -956,6 +968,7 @@ $('#share').onclick=async()=>{
   }catch(e){ toast('no se ha podido compartir, dale a Guardar'); }
 };
 $('#again').onclick=()=>{ show('plans'); };
+$('#addPlan').onclick=()=>{ history=[]; show('plans'); };
 
 /* =========================================================
    MÚSICA (mp3 en bucle: Noche de paz, Kevin MacLeod, CC BY 3.0)
@@ -1028,6 +1041,8 @@ document.addEventListener('pointerdown',e=>{
    ARRANQUE
    ========================================================= */
 load();
+Object.keys(S.plans).forEach(k=>{ if(!PLANS[k]) delete S.plans[k]; });
+Object.keys(S.days).forEach(k=>{ if(!PLANS[S.days[k]]) delete S.days[k]; });
 if(!S.card) S.card={style:'papel',holly:false};
 initSnow(); snowLoop(); renderCountdown();
 if(S.unlocked){ show('home'); }
