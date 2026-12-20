@@ -206,7 +206,7 @@ input[type=text]:focus{border-color:var(--brick)}
 .detail ol b{color:var(--brick)}
 textarea{
   width:100%;min-height:92px;border-radius:14px;border:1.5px solid rgba(191,148,80,.55);
-  background:rgba(255,253,248,.95);padding:12px;font-family:'Fraunces',serif;font-size:14px;
+  background:rgba(255,253,248,.95);padding:12px;font-family:'Fraunces',serif;font-size:16px;
   color:var(--ink);outline:none;resize:none;line-height:1.45
 }
 textarea:focus{border-color:var(--brick)}
@@ -586,6 +586,7 @@ function show(id, opts={}){
   const from=history[history.length-1];
   if(from!==id){ history.push(id); }
   SCREENS.forEach(s=>{ $('#'+s).classList.toggle('on', s===id); });
+  S.screen=id; save();
   $('#back').classList.toggle('on', !['gate','env','home'].includes(id));
   $('#mute').classList.toggle('on', S.unlocked && musicReady);
   window.scrollTo(0,0);
@@ -598,7 +599,7 @@ $('#back').onclick = ()=>{
   if(cur==='detail'){ history.pop(); show('plans'); return; }
   if(cur==='calendar'){ history.pop(); show(S.detailQueue.length?'detail':'plans'); return; }
   if(cur==='summary'){ history.pop(); show('calendar'); return; }
-  if(cur==='plans'){ history.pop(); show('home'); return; }
+  if(cur==='plans'){ const prev=history[history.length-2]; history.pop(); show(prev||'home'); return; }
   history.pop(); show(history[history.length-1]||'home');
 };
 
@@ -740,7 +741,7 @@ function renderDetail(id){
   $('#detailHint').textContent=p.hint;
   const body=$('#detailBody'); body.innerHTML='';
   if(id==='propio'){
-    body.innerHTML=`<textarea id="propioText" placeholder="Escribe aquí tu plan…">${(S.plans.propio.text||'')}</textarea>`;
+    body.innerHTML=`<textarea id="propioText" maxlength="45" placeholder="Escribe aquí tu plan…">${(S.plans.propio.text||'')}</textarea>`;
     const ta=$('#propioText');
     ta.oninput=()=>{ S.plans.propio.text=ta.value; save(); };
     $('#detailNext').textContent='Siguiente ✦';
@@ -758,7 +759,7 @@ function renderDetail(id){
     body.appendChild(b);
     if(chosen==='custom' && o.id==='custom'){
       const wrap=document.createElement('div');
-      wrap.innerHTML=`<textarea id="customText" placeholder="Escribe aquí tu ${p.name.toLowerCase()}…">${(S.plans[id].text||'')}</textarea>`;
+      wrap.innerHTML=`<textarea id="customText" maxlength="45" placeholder="Escribe aquí tu ${p.name.toLowerCase()}…">${(S.plans[id].text||'')}</textarea>`;
       body.appendChild(wrap);
       const ta=wrap.querySelector('textarea');
       ta.oninput=()=>{ S.plans[id].text=ta.value; save(); };
@@ -1005,13 +1006,24 @@ async function drawCard(){
   x.fillStyle=stl.soft; x.font='700 22px Karla, sans-serif'; x.letterSpacing='4px'; x.fillText('NUESTROS DÍAS', W/2, y-46); x.letterSpacing='0px';
   const n=Math.max(days.length,1);
   const step=Math.min(88,(1450-y)/n);
+  const showSub = n<=5;
+  const fMain = n<=4 ? 40 : (n===5 ? 36 : (n===6 ? 33 : 30));
+  const fSub  = n<=4 ? 28 : 24;
   days.forEach((k,i)=>{
-    const yy=y+step*i, id=S.days[k], d=planDetail(id);
-    x.fillStyle=stl.accent; x.font='600 40px Fraunces, Georgia, serif'; x.textAlign='right'; x.fillText(fmtDay(k), W/2-40, yy);
-    x.textAlign='left'; x.fillStyle=stl.ink; x.font='600 40px Fraunces, Georgia, serif'; x.fillText(PLANS[id].name, W/2-10, yy);
-    if(d){ x.fillStyle=stl.soft; x.font='italic 28px Fraunces, Georgia, serif'; x.fillText(d, W/2-10, yy+32); }
+    const yy=y+step*i, id=S.days[k], d=showSub? planDetail(id) : '';
+    x.fillStyle=stl.accent; x.font='600 '+fMain+'px Fraunces, Georgia, serif'; x.textAlign='right'; x.fillText(fmtDay(k), W/2-40, yy);
+    x.textAlign='left'; x.fillStyle=stl.ink; x.font='600 '+fMain+'px Fraunces, Georgia, serif';
+    let nm=PLANS[id].name;
+    if(x.measureText(nm).width>330){ while(nm.length>4 && x.measureText(nm+'…').width>330) nm=nm.slice(0,-1); nm=nm+'…'; }
+    x.fillText(nm, W/2-10, yy);
+    if(d){
+      x.fillStyle=stl.soft; x.font='italic '+fSub+'px Fraunces, Georgia, serif';
+      let sd=d; while(sd.length>4 && x.measureText(sd).width>330) sd=sd.slice(0,-1);
+      if(sd!==d) sd=sd.replace(/[\s,.;:]+$/,'')+'…';
+      x.fillText(sd, W/2-10, yy+fMain*0.8);
+    }
     x.save(); x.strokeStyle=(st==='papel'||st==='cuadros')?'rgba(191,148,80,.45)':'rgba(224,192,137,.35)';
-    x.lineWidth=1.5; x.setLineDash([8,8]); x.beginPath(); x.moveTo(W/2-90, yy+(d?58:22)); x.lineTo(W/2+330, yy+(d?58:22)); x.stroke(); x.restore();
+    x.lineWidth=1.5; x.setLineDash([8,8]); x.beginPath(); x.moveTo(W/2-90, yy+(d?fMain+fSub+4:22)); x.lineTo(W/2+330, yy+(d?fMain+fSub+4:22)); x.stroke(); x.restore();
     x.textAlign='center';
   });
   // segunda foto
@@ -1072,7 +1084,7 @@ $('#share').onclick=async()=>{
   }catch(e){ toast('no se ha podido compartir, dale a Guardar'); }
 };
 $('#again').onclick=()=>{ show('plans'); };
-$('#addPlan').onclick=()=>{ history=[]; show('plans'); };
+$('#addPlan').onclick=()=>{ history=['summary']; show('plans'); };
 
 /* =========================================================
    MÚSICA (mp3 en bucle: Noche de paz, Kevin MacLeod, CC BY 3.0)
@@ -1097,7 +1109,7 @@ $('#mute').onclick=()=>{
 };
 document.addEventListener('visibilitychange',()=>{ if(!bgm) return; if(document.hidden){ bgm.pause(); } else if(!S.mute && S.unlocked){ bgm.play().catch(()=>{}); } });
 function tryAutoplayMusic(){
-  if(S.mute) return;
+  if(S.mute || !S.unlocked) return;
   initAudio(); if(!bgm) return;
   bgm.volume=0.5;
   const pr=bgm.play();
@@ -1169,10 +1181,17 @@ document.addEventListener('pointerdown',e=>{
    ========================================================= */
 load();
 Object.keys(S.plans).forEach(k=>{ if(!PLANS[k]) delete S.plans[k]; });
-Object.keys(S.days).forEach(k=>{ if(!PLANS[S.days[k]]) delete S.days[k]; });
+Object.keys(S.days).forEach(k=>{ if(!PLANS[S.days[k]] || k<'2026-12-23' || k>'2027-01-10') delete S.days[k]; });
 if(!S.card) S.card={style:'papel',holly:false};
 initSnow(); snowLoop();
-if(S.unlocked){ show('home'); }
+if(S.unlocked){
+  let st=S.screen||'home';
+  if(['gate','env'].includes(st)) st='home';
+  if(st==='detail' && (!S.current || !S.plans[S.current])) st='plans';
+  if(st==='calendar' && !selectedList().length) st='plans';
+  if(st==='summary' && !Object.keys(S.days).length) st='plans';
+  history=[]; show(st);
+}
 tryAutoplayMusic();
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ clearTimeout(musicTimer); } else if(ac&&!S.mute){ scheduleSong(); } });
 </script>
