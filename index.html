@@ -85,7 +85,18 @@ input[type=text]{
   font-size:19px;color:var(--ink);outline:none;letter-spacing:.05em
 }
 input[type=text]:focus{border-color:var(--brick)}
-.err{margin-top:10px;font-size:12px;color:var(--brick);height:16px;font-family:'Fraunces',serif;font-style:italic}
+.err{margin-top:8px;font-size:12px;color:var(--brick);height:16px;font-family:'Fraunces',serif;font-style:italic}
+.wheelwrap{position:relative;display:flex;align-items:center;justify-content:center;gap:2px;height:220px;margin:2px auto 0;max-width:300px}
+.wcol{position:relative;flex:1 1 0;height:220px;overflow:hidden}
+.wheel{height:220px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:88px 0;-webkit-overflow-scrolling:touch}
+.wheel::-webkit-scrollbar{display:none}
+.witem{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-family:'Fraunces',serif;font-size:20px;color:#BCAC9B;transition:color .18s,font-size .18s}
+.witem.on{color:var(--brick);font-size:24px;font-weight:600}
+.wsep{width:22px;text-align:center;font-family:'Fraunces',serif;font-size:26px;color:var(--gold);padding-top:2px}
+.wmark{position:absolute;left:50%;transform:translateX(-50%);top:50%;margin-top:-22px;height:44px;width:100%;max-width:250px;border-top:1.5px solid rgba(168,62,40,.35);border-bottom:1.5px solid rgba(168,62,40,.35);border-radius:8px;pointer-events:none}
+.wmask{position:absolute;left:0;right:0;height:70px;pointer-events:none;z-index:2}
+.wmask.top{top:0;background:linear-gradient(180deg,rgba(246,238,225,.97),rgba(246,238,225,0))}
+.wmask.bot{bottom:0;background:linear-gradient(0deg,rgba(246,238,225,.97),rgba(246,238,225,0))}
 .shake{animation:sh .42s}
 @keyframes sh{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 
@@ -243,9 +254,19 @@ textarea:focus{border-color:var(--brick)}
     <h1>Antes de entrar…</h1>
     <p class="hint" style="margin-top:12px">¿Cuándo es nuestro aniversario?</p>
     <div class="gatebox">
-      <input type="text" id="ans" placeholder="día y mes" autocomplete="off" inputmode="text" enterkeyhint="go">
+      <div class="wheelwrap" id="wheelwrap">
+        <div class="wcol">
+          <div class="wheel" id="wheelDay"></div>
+        </div>
+        <div class="wsep">/</div>
+        <div class="wcol">
+          <div class="wheel" id="wheelMonth"></div>
+        </div>
+        <div class="wmark"></div>
+        <div class="wmask top"></div><div class="wmask bot"></div>
+      </div>
       <div class="err" id="err"></div>
-      <div style="margin-top:8px"><button class="btn" id="enter">Entrar ✦</button></div>
+      <div style="margin-top:6px"><button class="btn" id="enter">Entrar ✦</button></div>
     </div>
     <p class="note" style="margin-top:18px">Pista: son dos números y un mes.<br>Y es nuestro, no de cualquiera.</p>
   </div>
@@ -524,12 +545,40 @@ function checkGate(raw){
   const d=t.replace(/\D/g,'');
   return ['43','34','403','304','0403','0304','0403'].includes(d);
 }
+const MESES_FULL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const WITEM_H=44;
+function buildWheel(el,items){
+  el.innerHTML='';
+  items.forEach(v=>{ const d=document.createElement('div'); d.className='witem'; d.dataset.v=v.value; d.textContent=v.label; el.appendChild(d); });
+}
+function wheelIdx(el){ const n=el.querySelectorAll('.witem').length; return Math.max(0,Math.min(n-1,Math.round(el.scrollTop/WITEM_H))); }
+function syncWheel(el){
+  const items=[...el.querySelectorAll('.witem')];
+  const i=wheelIdx(el);
+  items.forEach((it,k)=>it.classList.toggle('on',k===i));
+}
+function setupWheels(){
+  const dEl=$('#wheelDay'), mEl=$('#wheelMonth');
+  if(!dEl||!mEl) return;
+  buildWheel(dEl, Array.from({length:31},(_,i)=>({value:i+1,label:String(i+1)})));
+  buildWheel(mEl, MESES_FULL.map((m,i)=>({value:i+1,label:m})));
+  [dEl,mEl].forEach(el=>{
+    let t=null;
+    el.addEventListener('scroll',()=>{
+      syncWheel(el);
+      clearTimeout(t);
+      t=setTimeout(()=>{ el.scrollTo({top:wheelIdx(el)*WITEM_H,behavior:'smooth'}); syncWheel(el); },140);
+    },{passive:true});
+    el.scrollTop=0; syncWheel(el);
+  });
+}
+setupWheels();
 function tryEnter(){
-  const v=$('#ans').value;
-  if(checkGate(v)){
+  const d=wheelIdx($('#wheelDay'))+1;
+  const m=wheelIdx($('#wheelMonth'))+1;
+  if(checkGate(d+'/'+m)){
     S.unlocked=true; save(); initAudio();
     $('#err').textContent='';
-    $('#ans').blur();
     startSnowBurst();
     show('env');
     openEnvelope();
@@ -540,7 +589,6 @@ function tryEnter(){
   }
 }
 $('#enter').onclick=tryEnter;
-$('#ans').addEventListener('keydown',e=>{ if(e.key==='Enter') tryEnter(); });
 
 function openEnvelope(){
   const box=$('#envbox');
